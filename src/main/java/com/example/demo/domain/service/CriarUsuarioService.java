@@ -2,9 +2,12 @@ package com.example.demo.domain.service;
 
 import com.example.demo.application.dto.request.UsuarioCreateRequestDTO;
 import com.example.demo.application.dto.response.UsuarioResponseDTO;
+import com.example.demo.application.mapper.UsuarioMapper;
 import com.example.demo.domain.entity.Endereco;
 import com.example.demo.domain.entity.Usuario;
-import com.example.demo.repository.UsuarioRepository;
+import com.example.demo.domain.exception.BusinessException;
+import com.example.demo.infra.repository.UsuarioRepository;
+
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
@@ -19,7 +22,7 @@ public class CriarUsuarioService {
     @Transactional
     public UsuarioResponseDTO executar(UsuarioCreateRequestDTO dto) {
         if (this.usuarioRepository.existsByEmail(dto.email())){
-            throw new RuntimeException("Email já cadastrado.");
+            throw new BusinessException("Email já cadastrado");
         }
 
         Usuario usuario = new Usuario();
@@ -44,7 +47,7 @@ public class CriarUsuarioService {
 
         Usuario salvo = usuarioRepository.save(usuario);
 
-        // FAZER O MAPPER
+        return UsuarioMapper.toResponse(salvo);
     }
 
 
